@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Spin &amp; Win · DV Digital Academy</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #faf6ec; color: #152b46; font-family: "DM Sans", system-ui, sans-serif; text-align: center }
+header { background: #152b46; color: #fff5d8; padding: .95rem; font-weight: 700; letter-spacing: .04em }
+main { max-width: 40rem; margin: auto; padding: 1.5rem 1rem }
+h1 { font: bold clamp(2.3rem,8vw,4rem)/1 Georgia, serif; margin: .3em 0 }
+p { line-height: 1.45 }
+.stage { position: relative; width: min(100%, 23rem); margin: 1.8rem auto 1.3rem; aspect-ratio: 1 }
+.stage::after { content: ''; position: absolute; top: -7px; left: 50%; transform: translateX(-50%); border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 34px solid #182d46; filter: drop-shadow(0 2px 1px #fff8) }
+.wheel { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 8px solid #dca944; box-shadow: 0 7px 15px #14263b28 }
+.label { position: absolute; left: 50%; top: 50%; width: 48%; transform-origin: 0 50%; translate: 0 -50%; padding-left: 17%; color: white; font-size: clamp(.72rem,3vw,1rem); font-weight: 750; text-align: left }
+.hub { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); background: #fff4ce; border: 3px solid #dca944; border-radius: 50%; padding: .65rem; font: bold 1.1rem Georgia,serif }
+button { cursor: pointer; padding: .85rem 2rem; background: #152b46; color: white; font: inherit; font-weight: bold; border-radius: 2rem; border: 0 }
+button:focus-visible { outline: 4px solid #bd7510; outline-offset: 4px }
+button:disabled { opacity: .7; cursor: wait }
+#result { min-height: 1.6em; font-weight: bold }
+</style>
+</head>
+<body>
+<header>DV Digital Academy</header>
+<main>
+<h1>Christmas Spin &amp; Win</h1>
+<p>Try a practice spin. Every slice has an equal chance.</p>
+<div class="stage" aria-hidden="true"><div class="wheel" id="wheel"></div><span class="hub">DV</span></div>
+<button id="spin" type="button" disabled>Spin the wheel</button>
+<p id="result" role="status"></p>
+<small>Practice game only. No prizes are awarded.</small>
+<noscript><p>Enable JavaScript to spin the wheel.</p></noscript>
+</main>
+<script>
+// Edit this list to change the wheel. Use short labels that fit inside a slice.
+const slices = [
+  { label: '₦5,000', color: '#9b303b' },
+  { label: 'Bag of rice', color: '#215b50' },
+  { label: '₦1,000', color: '#193956' },
+  { label: 'Try again', color: '#874816', retry: true },
+  { label: '₦2,000', color: '#9b303b' },
+  { label: 'Bottle of oil', color: '#215b50' }
+];
+const wheel = document.querySelector('#wheel');
+const button = document.querySelector('#spin');
+const result = document.querySelector('#result');
+const arc = 360 / slices.length;
+let angle = 0;
+
+// Conic gradients start at the top and progress clockwise.
+wheel.style.background = 'conic-gradient(' + slices.map((slice, i) =>
+  slice.color + ' ' + i * arc + 'deg ' + (i + 1) * arc + 'deg'
+).join(', ') + ')';
+
+slices.forEach((slice, i) => {
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = slice.label;
+  label.style.transform = 'rotate(' + ((i + 0.5) * arc - 90) + 'deg)';
+  wheel.append(label);
+});
+button.disabled = false;
+
+button.addEventListener('click', async () => {
+  if (button.disabled) return;
+  button.disabled = true;
+  result.textContent = 'Spinning…';
+  const index = Math.floor(Math.random() * slices.length);
+  const landing = 360 - (index + 0.5) * arc;
+  const end = angle + 4 * 360 + (landing - angle + 360) % 360;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && wheel.animate) {
+    const animation = wheel.animate(
+      [{ transform: 'rotate(' + angle + 'deg)' }, { transform: 'rotate(' + end + 'deg)' }],
+      { duration: 3000, easing: 'cubic-bezier(.15,.68,.12,1)' }
+    );
+    await animation.finished;
+  }
+  angle = landing;
+  wheel.style.transform = 'rotate(' + angle + 'deg)';
+  const slice = slices[index];
+  result.textContent = slice.retry ? 'Try again! Give it another spin.' : 'Your practice spin landed on ' + slice.label + '!';
+  button.disabled = false;
+});
+</script>
+</body>
+</html>
